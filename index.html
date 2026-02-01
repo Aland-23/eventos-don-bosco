@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eventos Don Bosco</title>
+
+  <!-- =====================
+       ESTILOS GENERALES
+  ====================== -->
+  <style>
+    :root{
+      --primary:#1976D2;
+      --accent:#FFC107;
+      --dark:#0D47A1;
+    }
+
+    *{box-sizing:border-box}
+
+    body{
+      margin:0;
+      font-family:'Segoe UI',Arial,sans-serif;
+      background:linear-gradient(180deg,var(--dark),var(--primary));
+      color:white;
+      scroll-behavior:smooth;
+    }
+
+    section{padding:50px 20px}
+    h2{text-align:center;margin-bottom:30px}
+
+    /* =====================
+       HERO
+    ====================== */
+    header{
+      min-height:100vh;
+      background:linear-gradient(rgba(0,0,0,.6),rgba(0,0,0,.6)),url('Donbosco.jpg') center/cover no-repeat;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      text-align:center;
+      padding:20px;
+    }
+
+    header h1{
+      font-size:clamp(2.2rem,5vw,3.5rem);
+      opacity:0;
+      transform:translateY(-40px);
+      transition:1s ease;
+    }
+
+    header p{
+      max-width:600px;
+      font-size:1.1rem;
+      opacity:0;
+      transform:translateY(40px);
+      transition:1s ease .3s;
+    }
+
+    .scroll-btn{
+      margin-top:30px;
+      background:var(--accent);
+      color:#333;
+      padding:12px 28px;
+      border-radius:30px;
+      text-decoration:none;
+      font-weight:bold;
+      opacity:0;
+      transition:1s ease .6s;
+    }
+
+    /* =====================
+       INFO
+    ====================== */
+    .info-extra{
+      text-align:center;
+      background:rgba(255,255,255,.15);
+    }
+
+    /* =====================
+       CARRUSEL
+    ====================== */
+    .carousel{
+      position:relative;
+      overflow:hidden;
+      max-width:900px;
+      margin:0 auto;
+    }
+
+    .carousel-track{
+      display:flex;
+      transition:transform .8s cubic-bezier(.4,0,.2,1);
+    }
+
+    .evento{
+      min-width:100%;
+      background:white;
+      color:#333;
+      padding:25px;
+      border-radius:20px;
+      box-shadow:0 20px 40px rgba(0,0,0,.35);
+      animation:fadeSlide .8s ease;
+    }
+
+    @keyframes fadeSlide{
+      from{opacity:0;transform:translateY(30px) scale(.97)}
+      to{opacity:1;transform:translateY(0) scale(1)}
+    }
+
+    .evento h3{color:var(--primary);margin:10px 0}
+
+    .badge{
+      background:var(--primary);
+      color:white;
+      padding:5px 12px;
+      border-radius:12px;
+      font-size:12px;
+    }
+
+    .evento button{
+      margin-top:10px;
+      background:var(--accent);
+      border:none;
+      padding:8px 16px;
+      border-radius:20px;
+      cursor:pointer;
+    }
+
+    .detalle{
+      max-height:0;
+      overflow:hidden;
+      transition:max-height .6s ease, opacity .4s ease;
+      opacity:0;
+    }
+
+    .detalle.activo{
+      max-height:200px;
+      opacity:1;
+      margin-top:10px;
+    }
+
+    .carousel-btn{
+      position:absolute;
+      top:50%;
+      transform:translateY(-50%);
+      background:var(--primary);
+      color:white;
+      border:none;
+      font-size:22px;
+      padding:12px 16px;
+      border-radius:50%;
+      cursor:pointer;
+    }
+
+    .prev{left:10px}
+    .next{right:10px}
+
+    /* =====================
+       CALENDARIO
+    ====================== */
+    .calendarios{background:rgba(0,0,0,.25)}
+
+    .grid-cal{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+      gap:25px;
+    }
+
+    .mes{
+      background:white;
+      color:#333;
+      border-radius:18px;
+      padding:15px;
+      box-shadow:0 15px 30px rgba(0,0,0,.3);
+      animation:fadeUp .8s ease;
+    }
+
+    @keyframes fadeUp{
+      from{opacity:0;transform:translateY(30px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{text-align:center;padding:5px}
+    th{background:var(--primary);color:white;border-radius:5px}
+
+    td.evento-dia{
+      background:var(--accent);
+      border-radius:50%;
+      font-weight:bold;
+    }
+
+    footer{text-align:center;background:rgba(0,0,0,.4);padding:20px}
+
+    /* =====================
+       RESPONSIVE (MÓVIL)
+    ====================== */
+    @media(max-width:600px){
+      header h1{font-size:2.2rem}
+      .carousel-btn{padding:10px 14px;font-size:18px}
+      .evento{padding:18px}
+      table{font-size:12px}
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1 id="heroTitle">Eventos Don Bosco</h1>
+  <p id="heroText">Unidad Educativa Fiscomicional Don Bosco</p>
+  <a href="#events" class="scroll-btn" id="heroBtn">⬇ Ver eventos</a>
+</header>
+
+<section class="info-extra">
+  <h2>¿Quién fue Don Bosco?</h2>
+  <p>Educador salesiano dedicado a los jóvenes y al servicio.</p>
+</section>
+
+<section id="events">
+  <h2>🎉 Eventos</h2>
+  <div class="carousel">
+    <button class="carousel-btn prev" onclick="move(-1)">❮</button>
+    <div class="carousel-track" id="track"></div>
+    <button class="carousel-btn next" onclick="move(1)">❯</button>
+  </div>
+</section>
+
+<section class="calendarios">
+  <h2>📆 Calendarios 2025 – 2026</h2>
+  <div class="grid-cal" id="calendars"></div>
+</section>
+
+<footer>© 2026 | Unidad Educativa Don Bosco</footer>
+
+<script>
+  /* HERO */
+  window.addEventListener('load',()=>{
+    heroTitle.style.opacity=1;
+    heroTitle.style.transform='translateY(0)';
+    heroText.style.opacity=1;
+    heroText.style.transform='translateY(0)';
+    heroBtn.style.opacity=1;
+  });
+
+  /* EVENTOS */
+  const eventos=[
+    {tipo:'Comunitario',titulo:'Jornada Ecológica Salesiana',fecha:'15 de marzo 2025',desc:'Limpieza y recuperación de espacios verdes.'},
+    {tipo:'Ambiental',titulo:'Campaña de Reforestación',fecha:'22 de marzo 2025',desc:'Siembra de árboles nativos con estudiantes.'},
+    {tipo:'Educativo',titulo:'Feria Don Bosco',fecha:'20 de agosto 2025',desc:'Presentación de proyectos institucionales.'}
+  ];
+
+  const track=document.getElementById('track');
+  let index=0;
+
+  eventos.forEach((e,i)=>{
+    track.innerHTML+=`
+      <div class="evento">
+        <span class="badge">${e.tipo}</span>
+        <h3>${e.titulo}</h3>
+        <p><strong>📅 ${e.fecha}</strong></p>
+        <button onclick="toggle(${i})">Ver más</button>
+        <div class="detalle" id="d${i}"><p>${e.desc}</p></div>
+      </div>`;
+  });
+
+  function toggle(i){document.getElementById('d'+i).classList.toggle('activo')}
+  function move(d){index=(index+d+eventos.length)%eventos.length;track.style.transform=`translateX(-${index*100}%)`}
+
+  /* CALENDARIO */
+  const cal=document.getElementById('calendars');
+  const days=['L','M','M','J','V','S','D'];
+  const events={'2025-03-15':'🌱','2025-03-22':'🌳','2025-08-20':'🎉'};
+
+  let start=new Date(2025,0,1), end=new Date(2026,1,1);
+  while(start<=end){
+    const m=document.createElement('div');
+    m.className='mes';
+    const year=start.getFullYear(),month=start.getMonth();
+    const first=new Date(year,month,1);
+    const last=new Date(year,month+1,0).getDate();
+
+    let html=`<h3>${first.toLocaleString('es',{month:'long'})} ${year}</h3><table><tr>`;
+    days.forEach(d=>html+=`<th>${d}</th>`);
+    html+='</tr><tr>';
+
+    let off=(first.getDay()+6)%7;
+    for(let i=0;i<off;i++)html+='<td></td>';
+
+    for(let d=1;d<=last;d++){
+      const key=`${year}-${String(month+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      html+=events[key]?`<td class="evento-dia">${d}${events[key]}</td>`:`<td>${d}</td>`;
+      if((d+off)%7===0)html+='</tr><tr>';
+    }
+
+    html+='</tr></table>';
+    m.innerHTML=html;
+    cal.appendChild(m);
+    start.setMonth(start.getMonth()+1);
+  }
+</script>
+</body>
+</html>
